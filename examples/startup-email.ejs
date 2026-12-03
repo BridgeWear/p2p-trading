@@ -1,0 +1,6 @@
+<div style="font-family:sans-serif;max-width:520px">
+  <h2>Server restarted<%= mock ? ' (demo mode)' : '' %></h2>
+  <p><%= host %> came back at <%= startedAt %>.</p>
+  <p>Overdue orders handled: <b><%= overdue %></b>. Open: <%= openOrders %>, disputes: <%= disputes %>, payouts due: <%= payoutsDue %>.</p>
+  <p><a href="<%= appUrl %>/admin">Open admin panel</a></p>
+</div>

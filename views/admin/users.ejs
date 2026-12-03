@@ -1,0 +1,11 @@
+<%- include('../partials/head',{title:'Users'}) %>
+<h1>Users and traders</h1>
+<div class="card scroll"><table>
+<tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th></th></tr>
+<% users.forEach(u => { %><tr><td><%= u.name %></td><td><%= u.email %></td><td><%= u.role %></td><td><span class="badge <%= u.status %>"><%= u.status %></span></td><td><%= u.created_at %></td>
+<td class="row">
+<% if (u.status === 'pending') { %><form method="post" action="/admin/users/<%= u.id %>/approve"><button class="btn sm">Approve</button></form><% } %>
+<% if (u.status === 'banned') { %><form method="post" action="/admin/users/<%= u.id %>/unban"><button class="btn ghost sm">Restore</button></form>
+<% } else { %><form method="post" action="/admin/users/<%= u.id %>/ban"><button class="btn ghost sm">Suspend</button></form><% } %></td></tr><% }) %>
+</table></div>
+<%- include('../partials/foot') %>

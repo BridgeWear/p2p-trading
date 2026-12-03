@@ -1,0 +1,14 @@
+<%- include('../partials/head',{title:'Admin'}) %>
+<h1>Admin</h1>
+<div class="stats">
+  <div><b><%= stats.users %></b><span>users</span></div><div><b><%= stats.traders %></b><span>active traders</span></div>
+  <div><b><%= stats.pending %></b><span>traders to approve</span></div><div><b><%= stats.open %></b><span>open orders</span></div>
+  <div><b><%= stats.disputes %></b><span>disputes</span></div><div><b><%= stats.payouts %></b><span>payouts due</span></div>
+  <div><b><%= fmt(stats.volume) %></b><span>USDT completed</span></div><div><b><%= fmt(stats.fees) %></b><span>USDT fees earned</span></div>
+</div>
+<h2>Needs your attention</h2>
+<% if (!attention.length) { %><div class="card empty"><p>Nothing waiting. No disputes or unpaid payouts.</p></div><% } else { %>
+<div class="card scroll"><table><tr><th>#</th><th>Route</th><th class="num">Amount</th><th>Status</th><th></th></tr>
+<% attention.forEach(o => { %><tr><td><%= o.id %></td><td><%= o.from_chain %> → <%= o.to_chain %></td><td class="num"><%= fmt(o.amount) %></td>
+<td><span class="badge <%= o.status %>"><%= o.status %></span></td><td><a href="/orders/<%= o.id %>">Review</a></td></tr><% }) %></table></div><% } %>
+<%- include('../partials/foot') %>

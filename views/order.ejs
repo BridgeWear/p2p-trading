@@ -1,0 +1,105 @@
+<%- include('partials/head',{title:'Order #' + o.id}) %>
+<div class="between"><h1>Order #<%= o.id %> <span class="badge <%= o.status %>"><%= o.status %></span></h1><a href="/dashboard">Back</a></div>
+<% if (mock) { %><p class="notice">Demo mode: transaction hashes are not checked on-chain. Any 8+ character letters/digits are accepted.</p><% } %>
+<div class="grid">
+<section class="card">
+  <h2>Details</h2>
+  <dl>
+    <dt>Route</dt><dd><%= o.from_chain %> → <%= o.to_chain %></dd>
+    <dt>Amount</dt><dd><%= fmt(o.amount) %> <%= o.token %></dd>
+    <dt>Minimum accepted</dt><dd><%= fmt(o.min_receive) %> <%= o.token %></dd>
+    <dt>Deliver to</dt><dd class="mono"><%= o.dest_address %></dd>
+    <% if (user.role !== 'user') { %><dt>User</dt><dd><%= o.user_name %></dd><% } %>
+    <% if (win) { %><dt>Winning bid</dt><dd><%= fmt(win.receive_amount) %> by <%= win.trader_name %></dd>
+      <dt>Platform fee</dt><dd><%= fmt(o.fee) %> <%= o.token %></dd><dt>Trader payout</dt><dd><%= fmt(payout) %> <%= o.token %></dd><% } %>
+    <% if (['OPEN','ACCEPTED','LOCKED'].includes(o.status)) { %><dt>Deadline</dt><dd><%= dt(o.expires_at) %></dd><% } %>
+    <% if (o.lock_tx) { %><dt>Lock tx</dt><dd class="mono"><%= o.lock_tx %></dd><% } %>
+    <% if (o.deliver_tx) { %><dt>Delivery tx</dt><dd class="mono"><%= o.deliver_tx %></dd><% } %>
+    <% if (o.payout_tx) { %><dt>Payout tx</dt><dd class="mono"><%= o.payout_tx %></dd><% } %>
+    <% if (o.refund_tx) { %><dt>Refund tx</dt><dd class="mono"><%= o.refund_tx %></dd><% } %>
+    <% if (o.dispute_reason) { %><dt>Dispute</dt><dd><%= o.dispute_reason %></dd><% } %>
+  </dl>
+</section>
+
+<section class="card">
+  <h2>What happens next</h2>
+
+  <% if (isOwner && o.status === 'OPEN') { %>
+    <p>Accept a bid below when you are happy with it.</p>
+    <form method="post" action="/orders/<%= o.id %>/cancel"><button class="btn ghost">Cancel order</button></form>
+  <% } %>
+
+  <% if (isOwner && o.status === 'ACCEPTED') { %>
+    <p>Send <b><%= fmt(o.amount) %> <%= o.token %></b> on <b><%= o.from_chain %></b> to the escrow address, then paste the transaction hash.</p>
+    <p class="mono boxed"><%= escrow %></p>
+    <% if (o.from_chain === 'ethereum') { %>
+      <button type="button" class="btn ghost sm" id="sendEth" data-token="<%= tokenContract %>" data-to="<%= escrow %>" data-amount="<%= o.amount %>" data-target="lockTx">Send with MetaMask</button>
+    <% } %>
+    <form method="post" action="/orders/<%= o.id %>/lock" class="stack">
+      <label>Transaction hash<input id="lockTx" name="tx" required></label>
+      <button class="btn">Verify and lock funds</button>
+    </form>
+    <form method="post" action="/orders/<%= o.id %>/cancel"><button class="btn ghost">Cancel order</button></form>
+  <% } %>
+
+  <% if (isOwner && o.status === 'LOCKED') { %><p>Your funds are locked. The trader is sending <%= fmt(win.receive_amount) %> USDT to your address.</p><% } %>
+  <% if (isOwner && o.status === 'DELIVERED') { %>
+    <p>The trader says they sent the funds. Check your wallet, then confirm.</p>
+    <form method="post" action="/orders/<%= o.id %>/confirm"><button class="btn">I received the funds</button></form>
+  <% } %>
+
+  <% if (user.role === 'trader' && o.status === 'OPEN') { %>
+    <p>Current best bid: <b><%= best ? fmt(best) : 'none yet' %></b>. A higher number is a better deal for the user. Your bid must be from <%= fmt(o.min_receive) %> to <%= fmt(o.amount) %>.</p>
+    <form method="post" action="/orders/<%= o.id %>/bid" class="stack">
+      <label>Amount you will deliver (USDT)<input type="number" step="any" name="receive_amount" value="<%= myBid ? myBid.receive_amount : '' %>" required></label>
+      <label>Note (optional)<input name="note" maxlength="200" value="<%= myBid ? (myBid.note || '') : '' %>"></label>
+      <button class="btn"><%= myBid ? 'Update bid' : 'Place bid' %></button>
+    </form>
+  <% } %>
+  <% if (isWinner && o.status === 'ACCEPTED') { %><p>You won. Wait for the "funds locked" email before sending anything.</p><% } %>
+  <% if (isWinner && o.status === 'LOCKED') { %>
+    <p>Funds are locked. Send <b><%= fmt(win.receive_amount) %> USDT</b> on <b><%= o.to_chain %></b> to:</p>
+    <p class="mono boxed"><%= o.dest_address %></p>
+    <form method="post" action="/orders/<%= o.id %>/deliver" class="stack">
+      <label>Transaction hash<input name="tx" required></label>
+      <button class="btn">Submit delivery</button>
+    </form>
+  <% } %>
+  <% if (isWinner && o.status === 'DELIVERED') { %><p>Waiting for the user to confirm. If they do not respond, open a dispute.</p><% } %>
+  <% if (isWinner && o.status === 'COMPLETED') { %><p>Completed. Your payout of <%= fmt(payout) %> USDT <%= o.payout_tx ? 'was sent.' : 'is pending from the admin.' %></p><% } %>
+
+  <% if ((isOwner || isWinner) && ['LOCKED','DELIVERED'].includes(o.status)) { %>
+    <form method="post" action="/orders/<%= o.id %>/dispute" class="stack"><label>Something wrong? Open a dispute<input name="reason" placeholder="What happened?" required></label><button class="btn ghost">Open dispute</button></form>
+  <% } %>
+
+  <% if (user.role === 'admin') { %>
+    <% if (o.status === 'DISPUTED') { %>
+      <form method="post" action="/admin/orders/<%= o.id %>/resolve" class="stack">
+        <label>Refund tx hash (needed only for refund)<input name="tx"></label>
+        <div class="row"><button class="btn" name="decision" value="complete">Pay trader</button><button class="btn ghost" name="decision" value="refund">Refund user</button></div>
+      </form>
+    <% } else if (o.status === 'COMPLETED' && !o.payout_tx) { %>
+      <p>Send <b><%= fmt(payout) %> USDT</b> to <%= win ? win.trader_name : 'the trader' %> from escrow, then record the tx.</p>
+      <form method="post" action="/admin/orders/<%= o.id %>/resolve" class="stack"><input type="hidden" name="decision" value="payout"><label>Payout tx hash<input name="tx" required></label><button class="btn">Record payout</button></form>
+    <% } else { %><p class="muted">No admin action needed.</p><% } %>
+  <% } %>
+  <% if (['COMPLETED','CANCELLED','EXPIRED','REFUNDED'].includes(o.status) && !(user.role==='admin') && !isWinner) { %><p class="muted">This order is closed.</p><% } %>
+</section>
+</div>
+
+<section class="card">
+  <h2><%= user.role === 'trader' ? 'Your bid' : 'Bids' %> (<%= bids.length %>)</h2>
+  <% if (!bids.length) { %><p class="muted">No bids yet.</p><% } else { %><div class="scroll"><table>
+    <tr><th>Trader</th><th class="num">Delivers</th><th class="num">Cost to you</th><th>Note</th><th>Status</th><th></th></tr>
+    <% bids.forEach(b => { %><tr><td><%= b.trader_name %></td><td class="num"><%= fmt(b.receive_amount) %></td><td class="num"><%= fmt(o.amount - b.receive_amount) %></td><td><%= b.note || '' %></td>
+      <td><span class="badge <%= b.status %>"><%= b.status %></span></td>
+      <td><% if (isOwner && o.status === 'OPEN') { %><form method="post" action="/orders/<%= o.id %>/accept/<%= b.id %>"><button class="btn sm">Accept</button></form><% } %></td></tr><% }) %>
+  </table></div><% } %>
+</section>
+
+<section class="card"><h2>Timeline</h2><ul class="timeline">
+  <% events.forEach(e => { %><li><span class="muted"><%= dt(e.created_at.replace(' ', 'T') + 'Z') %></span> <%= e.message %></li><% }) %>
+</ul></section>
+<script src="/socket.io/socket.io.js"></script>
+<script>const s = io(); s.emit('watch', <%= o.id %>); s.on('order:update', () => location.reload());</script>
+<%- include('partials/foot') %>

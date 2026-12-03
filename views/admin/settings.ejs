@@ -1,0 +1,12 @@
+<%- include('../partials/head',{title:'Settings'}) %>
+<div class="card narrow"><h1>Platform settings</h1>
+<form method="post" action="/admin/settings" class="stack">
+  <label>Platform fee (% of order amount)<input type="number" step="any" name="fee_percent" value="<%= values.fee_percent %>"></label>
+  <label>Minimum order (USDT)<input type="number" step="any" name="min_order" value="<%= values.min_order %>"></label>
+  <label>Maximum order (USDT)<input type="number" step="any" name="max_order" value="<%= values.max_order %>"></label>
+  <label>Default order lifetime (minutes)<input type="number" name="order_expiry_minutes" value="<%= values.order_expiry_minutes %>"></label>
+  <label>Time for the user to lock funds after accepting (minutes)<input type="number" name="lock_minutes" value="<%= values.lock_minutes %>"></label>
+  <label>Time for the trader to deliver after lock (minutes)<input type="number" name="delivery_minutes" value="<%= values.delivery_minutes %>"></label>
+  <button class="btn">Save settings</button>
+</form></div>
+<%- include('../partials/foot') %>

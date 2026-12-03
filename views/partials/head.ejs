@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= locals.title ? locals.title + ' · ' : '' %>P2P Swap</title>
+<link rel="stylesheet" href="/css/style.css">
+</head><body>
+<header class="top"><div class="wrap bar">
+  <a class="brand" href="/">P2P Swap</a>
+  <nav>
+  <% if (user) { %>
+    <a href="/dashboard">Dashboard</a>
+    <% if (user.role === 'user') { %><a href="/orders/new">New order</a><% } %>
+    <% if (user.role === 'admin') { %><a href="/admin/users">Users</a><a href="/admin/orders">Orders</a><a href="/admin/settings">Settings</a><% } %>
+    <a href="/profile">Profile</a>
+    <form method="post" action="/logout" class="inline"><button class="link">Sign out (<%= user.role %>)</button></form>
+  <% } else { %><a href="/login">Sign in</a><a class="btn sm" href="/register">Create account</a><% } %>
+  </nav>
+</div></header>
+<main class="wrap">
+<% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.msg %></div><% } %>

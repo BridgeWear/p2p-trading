@@ -1,0 +1,18 @@
+<%- include('../partials/head',{title:'New order'}) %>
+<div class="card narrow"><h1>New swap order</h1>
+<form method="post" action="/orders" class="stack">
+  <div class="row">
+    <label>From<select name="from_chain"><option value="ethereum">Ethereum</option><option value="solana">Solana</option></select></label>
+    <label>To<select name="to_chain"><option value="solana">Solana</option><option value="ethereum">Ethereum</option></select></label>
+  </div>
+  <label>Amount (USDT)<input type="number" name="amount" step="any" min="<%= min %>" max="<%= max %>" value="1000" required></label>
+  <label>Minimum you will accept (USDT)<input type="number" name="min_receive" step="any" value="990" required></label>
+  <label>Destination address on the "To" chain
+    <span class="row"><input id="dest" name="dest_address" required placeholder="Where you want to receive the USDT">
+    <button type="button" class="btn ghost sm" data-connect="sol" data-target="dest">Phantom</button>
+    <button type="button" class="btn ghost sm" data-connect="eth" data-target="dest">MetaMask</button></span></label>
+  <label>Order stays open for (minutes)<input type="number" name="expiry" min="5" max="1440" value="<%= expiry %>"></label>
+  <button class="btn">Publish order</button>
+</form>
+<p class="muted small">Limits: <%= fmt(min) %> to <%= fmt(max) %> USDT. Nothing is locked until you accept a bid.</p></div>
+<%- include('../partials/foot') %>

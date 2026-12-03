@@ -1,0 +1,22 @@
+<%- include('../partials/head',{title:'Trader desk'}) %>
+<h1>Trader desk</h1>
+<div class="stats"><div><b><%= won.n %></b><span>completed trades</span></div><div><b><%= fmt(won.vol) %></b><span>USDT volume</span></div><div><b><%= open.length %></b><span>open orders</span></div></div>
+<h2>Open orders <span class="muted small" id="live"></span></h2>
+<% if (!open.length) { %><div class="card empty"><p>No open orders right now. You will get an email when a new one arrives.</p></div>
+<% } else { %><div class="card scroll"><table>
+<tr><th>#</th><th>Route</th><th class="num">Amount</th><th class="num">Min accepted</th><th class="num">Best bid</th><th class="num">Your bid</th><th>Closes</th><th></th></tr>
+<% open.forEach(o => { %><tr>
+  <td><%= o.id %></td><td><%= o.from_chain %> → <%= o.to_chain %></td><td class="num"><%= fmt(o.amount) %></td><td class="num"><%= fmt(o.min_receive) %></td>
+  <td class="num"><%= o.best ? fmt(o.best) : '-' %></td><td class="num"><%= o.my_bid ? fmt(o.my_bid) : '-' %></td><td><%= dt(o.expires_at) %></td>
+  <td><a class="btn sm" href="/orders/<%= o.id %>"><%= o.my_bid ? 'Update bid' : 'Bid' %></a></td></tr><% }) %>
+</table></div><% } %>
+<h2>My bids</h2>
+<% if (!mine.length) { %><p class="muted">You have not bid yet.</p><% } else { %><div class="card scroll"><table>
+<tr><th>Order</th><th>Route</th><th class="num">Order amount</th><th class="num">My bid</th><th>Bid</th><th>Order</th></tr>
+<% mine.forEach(b => { %><tr><td><a href="/orders/<%= b.order_id %>">#<%= b.order_id %></a></td><td><%= b.from_chain %> → <%= b.to_chain %></td>
+<td class="num"><%= fmt(b.amount) %></td><td class="num"><%= fmt(b.receive_amount) %></td>
+<td><span class="badge <%= b.status %>"><%= b.status %></span></td><td><span class="badge <%= b.order_status %>"><%= b.order_status %></span></td></tr><% }) %>
+</table></div><% } %>
+<script src="/socket.io/socket.io.js"></script>
+<script>io().on('order:new', o => { document.getElementById('live').innerHTML = '· new order #' + o.id + ' arrived <a href="">refresh</a>'; });</script>
+<%- include('../partials/foot') %>

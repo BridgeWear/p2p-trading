@@ -1,0 +1,8 @@
+<%- include('../partials/head',{title:'All orders'}) %>
+<div class="between"><h1>All orders</h1>
+<form method="get"><select name="status" onchange="this.form.submit()"><option value="">All statuses</option>
+<% ['OPEN','ACCEPTED','LOCKED','DELIVERED','COMPLETED','DISPUTED','REFUNDED','CANCELLED','EXPIRED'].forEach(s => { %><option <%= st === s ? 'selected' : '' %>><%= s %></option><% }) %></select></form></div>
+<div class="card scroll"><table><tr><th>#</th><th>User</th><th>Route</th><th class="num">Amount</th><th>Status</th><th>Created</th><th></th></tr>
+<% orders.forEach(o => { %><tr><td><%= o.id %></td><td><%= o.user_email %></td><td><%= o.from_chain %> → <%= o.to_chain %></td><td class="num"><%= fmt(o.amount) %></td>
+<td><span class="badge <%= o.status %>"><%= o.status %></span></td><td><%= o.created_at %></td><td><a href="/orders/<%= o.id %>">Open</a></td></tr><% }) %></table></div>
+<%- include('../partials/foot') %>

@@ -1,0 +1,14 @@
+<%- include('partials/head',{title:'Profile'}) %>
+<div class="card narrow"><h1>Profile</h1>
+<form method="post" action="/profile" class="stack">
+  <label>Name<input name="name" value="<%= user.name %>" required></label>
+  <label>Email<input value="<%= user.email %>" disabled></label>
+  <label>Ethereum address
+    <span class="row"><input id="eth" name="eth_address" value="<%= user.eth_address || '' %>" placeholder="0x…"><button type="button" class="btn ghost sm" data-connect="eth" data-target="eth">MetaMask</button></span></label>
+  <label>Solana address
+    <span class="row"><input id="sol" name="sol_address" value="<%= user.sol_address || '' %>" placeholder="Base58 address"><button type="button" class="btn ghost sm" data-connect="sol" data-target="sol">Phantom</button></span></label>
+  <label class="check"><input type="checkbox" name="notify" <%= user.notify ? 'checked' : '' %>> Email me about orders and bids</label>
+  <label>New password (leave blank to keep)<input type="password" name="password" minlength="8"></label>
+  <button class="btn">Save changes</button>
+</form></div>
+<%- include('partials/foot') %>

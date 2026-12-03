@@ -1,0 +1,14 @@
+<%- include('../partials/head',{title:'Create account'}) %>
+<div class="card narrow"><h1>Create account</h1>
+<form method="post" action="/register" class="stack">
+  <label>Name<input name="name" required></label>
+  <label>Email<input type="email" name="email" required></label>
+  <label>Password (8+ characters)<input type="password" name="password" minlength="8" required></label>
+  <label>I want to<select name="role">
+    <option value="user">Swap my USDT (user)</option>
+    <option value="trader">Fill orders and earn the spread (trader, needs approval)</option>
+  </select></label>
+  <button class="btn">Create account</button>
+</form>
+<p class="muted small">Already registered? <a href="/login">Sign in</a>.</p></div>
+<%- include('../partials/foot') %>

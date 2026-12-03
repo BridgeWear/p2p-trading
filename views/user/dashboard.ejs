@@ -1,0 +1,11 @@
+<%- include('../partials/head',{title:'Your orders'}) %>
+<div class="between"><h1>Your orders</h1><a class="btn" href="/orders/new">New order</a></div>
+<% if (!orders.length) { %><div class="card empty"><p>You have no orders yet. Post one and traders will start bidding within minutes.</p><a class="btn" href="/orders/new">Post an order</a></div>
+<% } else { %><div class="card scroll"><table>
+<tr><th>#</th><th>Route</th><th class="num">Amount</th><th class="num">Bids</th><th class="num">Best bid</th><th>Status</th><th></th></tr>
+<% orders.forEach(o => { %><tr>
+  <td><%= o.id %></td><td><%= o.from_chain %> → <%= o.to_chain %></td><td class="num"><%= fmt(o.amount) %></td>
+  <td class="num"><%= o.bid_count %></td><td class="num"><%= o.best ? fmt(o.best) : '-' %></td>
+  <td><span class="badge <%= o.status %>"><%= o.status %></span></td><td><a href="/orders/<%= o.id %>">Open</a></td></tr><% }) %>
+</table></div><% } %>
+<%- include('../partials/foot') %>

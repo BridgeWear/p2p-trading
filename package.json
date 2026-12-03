@@ -1,0 +1,20 @@
+{
+  "name": "p2p-rfq-swap",
+  "version": "1.0.0",
+  "description": "P2P cross-chain RFQ marketplace (ETH <-> Solana USDT). Users post orders, traders bid, escrow-style settlement.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "dev": "node --watch server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@solana/web3.js": "^1.95.3",
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.3.0",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "ethers": "^6.13.2",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "nodemailer": "^6.9.15",
+    "socket.io": "^4.7.5"
+  }
+}
